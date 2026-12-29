@@ -8,15 +8,13 @@
     'use strict';
 
     var root = document.documentElement;
-    var assetBase = document.currentScript ? new URL('.', document.currentScript.src) : null;
+    // In a packaged preview the script is inline. Keep the image paths relative to the page.
+    var logosPath = document.currentScript?.src ? new URL('img/', document.currentScript.src).href
+        : root.id === 'exe-index' ? 'theme/img/' : '../theme/img/';
     var AREA = 'Área de Tecnología Educativa';
 
     // Before the first paint, so the page never flashes as a document.
     root.classList.add('ate-js');
-
-    function asset(path) {
-        return new URL(path, assetBase || location.href).href;
-    }
 
     function element(tag, className, text) {
         var node = document.createElement(tag);
@@ -31,10 +29,10 @@
     function logos(className, levels) {
         var bar = element('div', className);
         var ate = element('img', 'ate-logo-ate');
-        ate.src = asset('img/logo-ate.png');
+        ate.src = logosPath + 'logo-ate.png';
         ate.alt = AREA;
         var gobcan = element('img', 'ate-logo-gobcan');
-        gobcan.src = asset(levels ? 'img/logo-gobcan-dgoeii.png' : 'img/logo-gobcan.png');
+        gobcan.src = logosPath + (levels ? 'logo-gobcan-dgoeii.png' : 'logo-gobcan.png');
         gobcan.alt = levels
             ? 'Gobierno de Canarias. Consejería de Educación, Formación Profesional, Actividad Física y Deportes. Dirección General de Ordenación de las Enseñanzas, Inclusión e Innovación'
             : 'Gobierno de Canarias';
@@ -77,12 +75,12 @@
                 ArrowRight: '.nav-button-right', PageDown: '.nav-button-right', ' ': '.nav-button-right',
                 ArrowLeft: '.nav-button-left', PageUp: '.nav-button-left',
             }[event.key];
-            var href = target ? (document.querySelector('a' + target) || {}).href : null;
-            if (event.key === 'Home' && links.length) href = links[0].href;
-            if (event.key === 'End' && links.length) href = links[links.length - 1].href;
-            if (!href) return;
+            var link = target && document.querySelector('a' + target + '[href]');
+            if (event.key === 'Home') link = links[0];
+            if (event.key === 'End') link = links[links.length - 1];
+            if (!link) return;
             event.preventDefault();
-            location.href = href;
+            link.click();
         });
     }
 
